@@ -38,5 +38,29 @@ namespace boid_util {
 		vertices[0].position.x += speed * std::cos((dir - 180) * (M_PI / 180));
 		vertices[0].position.y += speed * std::sin((dir - 180) * (M_PI / 180));
 	}
+
+	void project_ray(SDL_Vertex* vertices, float dist, float dir, float* bounds, bool* result) {
+		float end_pos[2];
+		end_pos[0] = vertices[0].position.x + ((dist) * std::cos((dir - 180) * (M_PI / 180)));
+		end_pos[1] = vertices[0].position.y + ((dist) * std::sin((dir - 180) * (M_PI / 180)));
+
+		result[0] = end_pos[0] <= bounds[0];
+		result[1] = end_pos[1] <= bounds[1];
+		result[2] = end_pos[0] >= bounds[2];
+		result[3] = end_pos[1] >= bounds[3];
+	}
+
+	int get_octant(float dir) {
+		return std::floor(dir / 45.0);	
+	}
+
+	float lerp(float a, float b, float f) {
+		return (a * (1.0 - f)) + (b * f);
+	}
+
+	void constrain_dir(float& dir) {
+		while (dir >= 360) { dir -= 360; }
+		while (dir < 0) { dir += 360; }
+	}
 }
 
