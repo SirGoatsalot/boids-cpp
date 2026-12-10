@@ -8,7 +8,7 @@ class Boid {
 private:
 	float fov = 90;
 	float dir = 90;
-	float view_dist = 20;
+	float view_dist = 1;
 	float scale = 25;
 	bool dbg = true;
 	int vertex_count = 3;
@@ -49,54 +49,16 @@ public:
 	SDL_Vertex getPos() { return *vertices; }
 
 	void tick(double delta_time) {
+		boid_util::project_ray(vertices, view_dist, dir, bounds, bounds_check);
+		if (bounds_check[0]) { vertices[0].position.x = bounds[3]; }
+		if (bounds_check[1]) { vertices[0].position.y = bounds[2]; }
+		if (bounds_check[2]) { vertices[0].position.x = bounds[1]; }
+		if (bounds_check[3]) { vertices[0].position.y = bounds[0]; }
 		boid_util::move_head(vertices, vertex_count, dir, speed);
+
 		boid_util::set_shape(vertices, vertex_count, scale, dir);
 
-		
-		boid_util::project_ray(vertices, view_dist, dir + (0.5 * fov), bounds, bounds_check); 
-		if (bounds_check[0] && bounds_check[1]) {
-			dir = boid_util::lerp(dir, 225 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[2] && bounds_check[3]) {
-			dir = boid_util::lerp(dir, 45 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[0]) {
-			dir = boid_util::lerp(dir, 90 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[1]) {
-			dir = boid_util::lerp(dir, 180 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[2]) {
-			dir = boid_util::lerp(dir, 0 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[3]) {
-			dir = boid_util::lerp(dir, 270 + (0.5 * fov), turn_speed * delta_time);
-		}
-	
-		boid_util::project_ray(vertices, view_dist, dir - (0.5 * fov), bounds, bounds_check); 
-		if (bounds_check[0] && bounds_check[1]) {
-			dir = boid_util::lerp(dir, 225 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[2] && bounds_check[3]) {
-			dir = boid_util::lerp(dir, 45 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[0]) {
-			dir = boid_util::lerp(dir, 90 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[1]) {
-			dir = boid_util::lerp(dir, 180 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[2]) {
-			dir = boid_util::lerp(dir, 0 + (0.5 * fov), turn_speed * delta_time);
-		} else if (bounds_check[3]) {
-			dir = boid_util::lerp(dir, 270 + (0.5 * fov), turn_speed * delta_time);
-		}
-
-			/*
-			case 1:
-				dir = boid_util::lerp(dir, 90, turn_speed * delta_time);
-			case 2:
-				dir = boid_util::lerp(dir, 180, turn_speed * delta_time);
-			case 3:
-				dir = boid_util::lerp(dir, 360, turn_speed * delta_time);
-			case 4:
-				dir = boid_util::lerp(dir, 270, turn_speed * delta_time);
-			default:
-				break;
-		}
-		*/
-	};
+		};
 
 	void draw(SDL_Renderer* renderer) {
 		if (!SDL_RenderGeometry(renderer, nullptr, vertices, 3, nullptr, 0)) {

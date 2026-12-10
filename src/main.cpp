@@ -23,7 +23,7 @@ int main() {
 
     int width = 800;
     int height = 800;
-	float buffer = 50.0f;
+	float buffer = -50.0f;
 	float bounds[4] = {buffer, buffer, width - buffer, height - buffer};
     state.window = SDL_CreateWindow("Boids", width, height, 0);
 
