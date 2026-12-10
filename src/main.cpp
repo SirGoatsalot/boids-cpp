@@ -23,7 +23,7 @@ int main() {
 
     int width = 800;
     int height = 800;
-	float buffer = -50.0f;
+	float buffer = -10.0f;
 	float bounds[4] = {buffer, buffer, width - buffer, height - buffer};
     state.window = SDL_CreateWindow("Boids", width, height, 0);
 
@@ -47,7 +47,7 @@ int main() {
 	// 		Used for Boid movement so machine performance doesn't impact the speed of the visualizer
 	Uint64 NOW = SDL_GetPerformanceCounter();
 	Uint64 LAST = 0;
-	double deltaTime = 0;
+	float deltaTime = 0;
 
 	// Setup variable for framerate cap calculation?
 	// #TODO Kinda janky solution, see if there is a better one someone smarter than me came up with
@@ -56,7 +56,7 @@ int main() {
 	const float msPerFrame = (1.0 / framerate) * 1000; // Convert into ms / frame
 
 	SDL_FColor color = SDL_FColor{0.5, 0, 0.5, 1};
-	Flock flock{ 16, bounds, color };
+	Flock flock{ 64, bounds, color };
 
     bool running = true;
     while (running) {

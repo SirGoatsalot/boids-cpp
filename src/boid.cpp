@@ -9,11 +9,10 @@ private:
 	float fov = 90;
 	float dir = 90;
 	float view_dist = 1;
-	float scale = 25;
+	float scale = 8;
 	bool dbg = true;
 	int vertex_count = 3;
-	float speed = 0.001;
-	float turn_speed = 0.1;
+	SDL_FPoint speed; 
 	bool bounds_check[4] = {false, false, false, false};
 
 	int ID;
@@ -24,6 +23,7 @@ public:
 	Boid( int ID = 0, SDL_FPoint pos = SDL_FPoint{0.0, 0.0}, SDL_Color color = SDL_Color{255, 255, 255, 255} ) 
 	: ID{ ID }
 	, vertices{ new SDL_Vertex[vertex_count] }
+	, speed{ SDL_FPoint{0.0f, 0.0f} }
 	{
 		setPos(pos);
 	};
@@ -32,6 +32,13 @@ public:
 	void setScale(float scale) { this->scale = scale; }
 	void setDir(float dir) { this->dir = dir; }
 	void setBounds(float* bounds) { this->bounds = bounds; }
+	void setSpeed(SDL_FPoint speed) { 
+		this->speed.x = speed.x * 1.0f;
+		this->speed.y = speed.y * 1.0f;
+		if (ID == 0) {
+			std::cout << "Speed:  [ " << this->speed.x << ", " << this->speed.y << " ]\n";
+		}
+	}
 	void setPos(SDL_FPoint pos) { 
 		vertices[0].position = pos; 
 		boid_util::set_shape(vertices, vertex_count, scale, dir);
@@ -46,19 +53,21 @@ public:
 	}
 
 	int getID() { return ID; }
-	SDL_Vertex getPos() { return *vertices; }
+	SDL_FPoint& getPos() { return vertices[0].position; }
+	SDL_FPoint getSpeed() { return speed; }
 
-	void tick(double delta_time) {
-		boid_util::project_ray(vertices, view_dist, dir, bounds, bounds_check);
-		if (bounds_check[0]) { vertices[0].position.x = bounds[3]; }
-		if (bounds_check[1]) { vertices[0].position.y = bounds[2]; }
-		if (bounds_check[2]) { vertices[0].position.x = bounds[1]; }
-		if (bounds_check[3]) { vertices[0].position.y = bounds[0]; }
-		boid_util::move_head(vertices, vertex_count, dir, speed);
+	void tick(float delta_time) {
+		vertices[0].position.x += speed.x * delta_time;
+		vertices[1].position.y += speed.y * delta_time;
 
+		if (ID == 0) {
+			std::cout << "Bounds: [ " << bounds[0] << ", " << bounds[1] << ", " << bounds[2] << ", " << bounds[3] << " ]\n";
+			std::cout << "Pos:    [ " << vertices[0].position.x << ", " << vertices[0].position.y << "]\n";
+		}
+
+		boid_util::set_dir(speed, dir);
 		boid_util::set_shape(vertices, vertex_count, scale, dir);
-
-		};
+	};
 
 	void draw(SDL_Renderer* renderer) {
 		if (!SDL_RenderGeometry(renderer, nullptr, vertices, 3, nullptr, 0)) {

@@ -34,9 +34,9 @@ namespace boid_util {
 		rotate_point(&vertices[0], vertices[2], dir + (angle_offset / 2));
 	}
 
-	void move_head(SDL_Vertex* vertices, int vertex_count, float dir, float speed) {
-		vertices[0].position.x += speed * std::cos((dir - 180) * (M_PI / 180));
-		vertices[0].position.y += speed * std::sin((dir - 180) * (M_PI / 180));
+	void move_head(SDL_Vertex* vertices, int vertex_count, float dir, float* speed) {
+		vertices[0].position.x += speed[0] * std::cos((dir - 180) * (M_PI / 180));
+		vertices[0].position.y += speed[1] * std::sin((dir - 180) * (M_PI / 180));
 	}
 
 	void project_ray(SDL_Vertex* vertices, float dist, float dir, float* bounds, bool* result) {
@@ -50,17 +50,21 @@ namespace boid_util {
 		result[3] = end_pos[1] >= bounds[3];
 	}
 
-	int get_octant(float dir) {
-		return std::floor(dir / 45.0);	
-	}
-
-	float lerp(float a, float b, float f) {
-		return (a * (1.0 - f)) + (b * f);
-	}
-
-	void constrain_dir(float& dir) {
-		while (dir >= 360) { dir -= 360; }
-		while (dir < 0) { dir += 360; }
+	void set_dir(SDL_FPoint& speed, float& dir) {
+		float theta = std::atan(speed.y / speed.x);
+		if (speed.x <= 0) {
+			if (speed.y <= 0) { 
+				dir = theta;
+			} else {            
+				dir = 360 - theta;
+			} 
+		} else {
+			if (speed.y <= 0) { 
+				dir = 180.0f - theta;
+			} else {            
+				dir = 270.0f - theta;
+			}
+		}
 	}
 }
 

@@ -1,4 +1,4 @@
-if cmake --build build; then
+if cmake --build build -j; then
 	./build/Boids
 else
 	echo "Build Failed"
