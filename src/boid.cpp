@@ -33,11 +33,8 @@ public:
 	void setDir(float dir) { this->dir = dir; }
 	void setBounds(float* bounds) { this->bounds = bounds; }
 	void setSpeed(SDL_FPoint speed) { 
-		this->speed.x = speed.x * 1.0f;
-		this->speed.y = speed.y * 1.0f;
-		if (ID == 0) {
-			std::cout << "Speed:  [ " << this->speed.x << ", " << this->speed.y << " ]\n";
-		}
+		this->speed.x = speed.x;
+		this->speed.y = speed.y;
 	}
 	void setPos(SDL_FPoint pos) { 
 		vertices[0].position = pos; 
@@ -57,12 +54,15 @@ public:
 	SDL_FPoint getSpeed() { return speed; }
 
 	void tick(float delta_time) {
+		if (ID == 0) {
+			std::cout << "Pos:    [ " << vertices[0].position.x << ", " << vertices[0].position.y << " ]\n";
+		}
 		vertices[0].position.x += speed.x * delta_time;
-		vertices[1].position.y += speed.y * delta_time;
+		vertices[0].position.y += speed.y * delta_time;
 
 		if (ID == 0) {
-			std::cout << "Bounds: [ " << bounds[0] << ", " << bounds[1] << ", " << bounds[2] << ", " << bounds[3] << " ]\n";
-			std::cout << "Pos:    [ " << vertices[0].position.x << ", " << vertices[0].position.y << "]\n";
+			std::cout << "Pos:    [ " << vertices[0].position.x << ", " << vertices[0].position.y << " ]\n";
+			std::cout << "Speed:  [ " << speed.x << ", " << speed.y << " ]\n";
 		}
 
 		boid_util::set_dir(speed, dir);

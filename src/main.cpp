@@ -23,7 +23,7 @@ int main() {
 
     int width = 800;
     int height = 800;
-	float buffer = -10.0f;
+	float buffer = 0.0f;
 	float bounds[4] = {buffer, buffer, width - buffer, height - buffer};
     state.window = SDL_CreateWindow("Boids", width, height, 0);
 
@@ -56,7 +56,7 @@ int main() {
 	const float msPerFrame = (1.0 / framerate) * 1000; // Convert into ms / frame
 
 	SDL_FColor color = SDL_FColor{0.5, 0, 0.5, 1};
-	Flock flock{ 64, bounds, color };
+	Flock flock{ 128, bounds, color };
 
     bool running = true;
     while (running) {
@@ -75,12 +75,13 @@ int main() {
 	    NOW = SDL_GetPerformanceCounter();
 		deltaTime = (double)((NOW - LAST)*1000 / (double)SDL_GetPerformanceFrequency() );
 
-		flock.tick(deltaTime);
 
 		// TODO second part of Janky framerate solution (see line 53) 
 		deltaTick += deltaTime;
 		if (deltaTick > msPerFrame) { 	
+			flock.tick(deltaTick);
 			deltaTick = 0;
+
 
         	SDL_SetRenderDrawColor(state.renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
         	SDL_RenderClear(state.renderer);

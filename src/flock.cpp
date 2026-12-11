@@ -1,5 +1,6 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_render.h>
+#include <ctime>
 #include <iostream>
 
 #include "boid.cpp"
@@ -16,16 +17,22 @@ private:
 	float base_velocity[2] = {0, 0};
 	SDL_Vertex com;
 
+	float max_speed = 0.4f;
+	float min_speed = 0.005f;
+
 	const float gradient = 0.0005f;
 	const float spacing = 5.0f;
-	const float com_offset_factor = 100.0f;
-	const float v_offset_factor = 8.0f;
-	const float bounds_offset_factor = 10.0f;
+	const float com_offset_factor = 50000.0f;
+	const float v_offset_factor = 50.0f;
+	const float bounds_offset_factor = .005f;
+	const float dist_offset_factor = .05f;
 public:
 	explicit Flock( int boid_count, float* bounds, SDL_FColor color )
-	: boid_count{ boid_count <= 0 ? 1 : boid_count } // Safety barrier if <= 0 array length is passed
+	: boid_count{ boid_count <= 0 ? 1 : boid_count } 
 	, boids{ new Boid[ boid_count ] }
 	{
+		srand((unsigned int)time(nullptr));
+
 		SDL_FColor adjusted_color {color};
 		for (int i = 0; i < boid_count; ++i) {
 			boids[i].setID(i);
@@ -34,6 +41,7 @@ public:
 			adjusted_color.g += i * gradient;
 			
 			boids[i].setColor(SDL_FColor(adjusted_color));
+
 
 			float x = rand() % 800;
 			float y = rand() % 800;
@@ -78,8 +86,8 @@ public:
 				dist[0] = tpos.x - pos.x;
 				dist[1] = tpos.y - pos.y;
 				if (std::sqrt((dist[0] * dist[0]) + (dist[1] * dist[1])) < spacing) {
-					dist_offset[0] -= dist[0];
-					dist_offset[1] -= dist[1];
+					dist_offset[0] -= dist[0] * dist_offset_factor;
+					dist_offset[1] -= dist[1] * dist_offset_factor;
 				}
 			}
 		}
@@ -115,7 +123,7 @@ public:
 		if (pos.x < bounds[0]) {
 			bounds_offset[0] = bounds_offset_factor;
 		} else if (pos.x > bounds[2]) {
-			bounds_offset[1] = bounds_offset_factor * -1;
+			bounds_offset[0] = bounds_offset_factor * -1;
 		}
 
 		if (pos.y < bounds[1]) {
@@ -140,6 +148,10 @@ public:
 			SDL_FPoint velocity = boids[i].getSpeed();
 			velocity.x += com_offset[0] + dist_offset[0] + v_offset[0] + bounds_offset[0];
 			velocity.y += com_offset[1] + dist_offset[1] + v_offset[1] + bounds_offset[1];
+			
+			velocity.x = velocity.x > max_speed ? max_speed : velocity.x;
+			velocity.y = velocity.y > max_speed ? max_speed : velocity.y;
+
 			boids[i].setSpeed(velocity);
 
 			boids[i].tick(delta_time);

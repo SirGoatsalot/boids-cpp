@@ -34,22 +34,6 @@ namespace boid_util {
 		rotate_point(&vertices[0], vertices[2], dir + (angle_offset / 2));
 	}
 
-	void move_head(SDL_Vertex* vertices, int vertex_count, float dir, float* speed) {
-		vertices[0].position.x += speed[0] * std::cos((dir - 180) * (M_PI / 180));
-		vertices[0].position.y += speed[1] * std::sin((dir - 180) * (M_PI / 180));
-	}
-
-	void project_ray(SDL_Vertex* vertices, float dist, float dir, float* bounds, bool* result) {
-		float end_pos[2];
-		end_pos[0] = vertices[0].position.x + ((dist) * std::cos((dir - 180) * (M_PI / 180)));
-		end_pos[1] = vertices[0].position.y + ((dist) * std::sin((dir - 180) * (M_PI / 180)));
-
-		result[0] = end_pos[0] <= bounds[0];
-		result[1] = end_pos[1] <= bounds[1];
-		result[2] = end_pos[0] >= bounds[2];
-		result[3] = end_pos[1] >= bounds[3];
-	}
-
 	void set_dir(SDL_FPoint& speed, float& dir) {
 		float theta = std::atan(speed.y / speed.x);
 		if (speed.x <= 0) {
